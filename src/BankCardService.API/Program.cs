@@ -1,5 +1,6 @@
-using BankCardService.Application.Interfaces;
+using BankCardService.API.Extensions;
 using BankCardService.API.GlobalExceptionMiddleware;
+using BankCardService.Application.Interfaces;
 using BankCardService.Infrastructure.Data;
 using BankCardService.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -24,9 +25,14 @@ builder.Services.AddDbContext<BankCardDbContext>(options =>
 // Dependency Injection
 builder.Services.AddScoped<IBankCardRepository, BankCardRepository>();
 builder.Services.AddScoped<IBankCardService, BankCardService.Application.Services.BankCardService>();
+builder.Services.AddHealthChecksConfiguration(builder.Configuration);
+
 
 var app = builder.Build();
+
 app.UseMiddleware<GlobalExceptionMiddleware>();
+
+
 
 // Swagger
 if (app.Environment.IsDevelopment())
@@ -37,6 +43,8 @@ if (app.Environment.IsDevelopment())
 
 // Middleware pipeline
 app.UseHttpsRedirection();
+
+app.MapHealthCheckEndpoints();
 
 app.MapControllers();
 
