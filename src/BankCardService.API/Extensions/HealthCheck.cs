@@ -1,4 +1,3 @@
-using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
@@ -21,34 +20,22 @@ public static class HealthCheckExtensions
                 () => HealthCheckResult.Healthy(),
                 tags: new[] { "api" });
 
-        services.AddHealthChecksUI()
-            .AddInMemoryStorage();
-
         return services;
     }
 
     public static IEndpointRouteBuilder MapHealthCheckEndpoints(
         this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapHealthChecks("/health", new HealthCheckOptions
-        {
-            ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
-        });
+        endpoints.MapHealthChecks("/health");
 
         endpoints.MapHealthChecks("/health/ready", new HealthCheckOptions
         {
-            Predicate = check => check.Tags.Contains("db"),
-            ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+            Predicate = check => check.Tags.Contains("db")
         });
 
         endpoints.MapHealthChecks("/health/live", new HealthCheckOptions
         {
             Predicate = _ => false
-        });
-
-        endpoints.MapHealthChecksUI(options =>
-        {
-            options.UIPath = "/health-ui";
         });
 
         return endpoints;
