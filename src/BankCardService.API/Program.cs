@@ -7,32 +7,27 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Controllers
 builder.Services.AddControllers();
 
-
-// Swagger
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// DbContext
 builder.Services.AddDbContext<BankCardDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("BankCardDb")
     )
 );
 
-// Dependency Injection
 builder.Services.AddScoped<IBankCardRepository, BankCardRepository>();
 builder.Services.AddScoped<IBankCardService, BankCardService.Application.Services.BankCardService>();
+
 builder.Services.AddHealthChecksConfiguration(builder.Configuration);
 
+builder.Services.AddRateLimitingConfiguration(builder.Configuration);
 
 var app = builder.Build();
 
 app.UseMiddleware<GlobalExceptionMiddleware>();
-
-
 
 // Swagger
 if (app.Environment.IsDevelopment())
@@ -41,8 +36,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-// Middleware pipeline
 app.UseHttpsRedirection();
+
+app.UseRateLimiter();
 
 app.MapHealthCheckEndpoints();
 
